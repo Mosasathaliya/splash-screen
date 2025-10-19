@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .splash-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+            z-index: 9999;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .splash-container.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #intro-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .skip-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10000;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .skip-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .skip-button:active {
+            transform: translateY(0);
+        }
+
+        .main-content {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .main-content.show {
+            display: flex;
+        }
+
+        .welcome-text {
+            max-width: 600px;
+        }
+
+        .welcome-text h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .welcome-text p {
+            font-size: clamp(1rem, 2.5vw, 1.25rem);
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        /* Mobile optimization */
+        @media (max-width: 768px) {
+            .skip-button {
+                top: 15px;
+                right: 15px;
+                padding: 10px 20px;
+                font-size: 12px;
+            }
+
+            .welcome-text {
+                padding: 0 15px;
+            }
+        }
+
+        /* Loading indicator for video */
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 18px;
+            z-index: 9998;
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen with Video -->
+    <div class="splash-container" id="splashContainer">
+        <div class="loading" id="loadingIndicator">
+            <div class="spinner"></div>
+            <div>Loading...</div>
+        </div>
+        <video 
+            id="intro-video" 
+            playsinline 
+            muted
+            preload="auto"
+            style="display: none;">
+            <source src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663031807713/HDfxxpUrjpMVjOuY.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <button class="skip-button" id="skipButton">Skip Intro</button>
+    </div>
+
+    <!-- Main Content (shown after video) -->
+    <div class="main-content" id="mainContent">
+        <div class="welcome-text">
+            <h1>Welcome to Our App</h1>
+            <p>Your journey begins here. Experience something amazing.</p>
+        </div>
+    </div>
+
+    <script>
+        const splashContainer = document.getElementById('splashContainer');
+        const mainContent = document.getElementById('mainContent');
+        const video = document.getElementById('intro-video');
+        const skipButton = document.getElementById('skipButton');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+
+        // Function to end splash screen
+        function endSplash() {
+            splashContainer.classList.add('fade-out');
+            setTimeout(() => {
+                splashContainer.style.display = 'none';
+                mainContent.classList.add('show');
+            }, 500);
+        }
+
+        // Video loaded and ready to play
+        video.addEventListener('canplay', () => {
+            loadingIndicator.style.display = 'none';
+            video.style.display = 'block';
+            video.play().catch(err => {
+                console.error('Video autoplay failed:', err);
+                // If autoplay fails, show a play button or skip directly
+                endSplash();
+            });
+        });
+
+        // Video ended naturally
+        video.addEventListener('ended', () => {
+            endSplash();
+        });
+
+        // Skip button clicked
+        skipButton.addEventListener('click', () => {
+            video.pause();
+            endSplash();
+        });
+
+        // Error handling
+        video.addEventListener('error', (e) => {
+            console.error('Video loading error:', e);
+            loadingIndicator.innerHTML = '<div>Unable to load video</div>';
+            setTimeout(endSplash, 2000);
+        });
+
+        // Fallback: if video doesn't start playing within 10 seconds, skip
+        setTimeout(() => {
+            if (video.paused && video.currentTime === 0) {
+                console.warn('Video did not start, skipping...');
+                endSplash();
+            }
+        }, 10000);
+    </script>
+</body>
+</html>
+
